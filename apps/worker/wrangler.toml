@@ -20,7 +20,7 @@ new_classes = ["GameRoom", "MatchQueue", "VoiceRoom"]
 [[d1_databases]]
 binding = "DB"
 database_name = "senior-rommee-db"
-database_id = "" # Wird nach Erstellung ausgefüllt
+database_id = "182e1985-abb9-4c18-ae3f-52af89b3f6ca"
 
 # R2 Storage
 [[r2_buckets]]
