@@ -1,0 +1,176 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Seniorenfreundliche Basis-Styles */
+@layer base {
+  html {
+    font-size: 18px; /* Größere Basis-Schrift */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+  }
+
+  /* Fokus-Styles für Tastaturnavigation */
+  *:focus-visible {
+    outline: 3px solid #0066cc;
+    outline-offset: 2px;
+  }
+
+  /* Große Scrollbar für einfachere Bedienung */
+  ::-webkit-scrollbar {
+    width: 16px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #e5e5e5;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 8px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #666;
+  }
+}
+
+@layer components {
+  /* Große Buttons für Senioren */
+  .btn-senior {
+    @apply px-6 py-4 text-senior-lg font-semibold rounded-button shadow-button;
+    @apply transition-all duration-senior;
+    @apply min-h-touch min-w-[120px];
+    @apply focus-visible:ring-4 focus-visible:ring-senior-accent/50;
+  }
+
+  .btn-primary {
+    @apply btn-senior bg-senior-accent text-white;
+    @apply hover:bg-blue-700 active:bg-blue-800;
+  }
+
+  .btn-secondary {
+    @apply btn-senior bg-white text-senior-text border-2 border-gray-300;
+    @apply hover:bg-gray-100 active:bg-gray-200;
+  }
+
+  .btn-success {
+    @apply btn-senior bg-senior-success text-white;
+    @apply hover:bg-green-700 active:bg-green-800;
+  }
+
+  .btn-danger {
+    @apply btn-senior bg-senior-error text-white;
+    @apply hover:bg-red-700 active:bg-red-800;
+  }
+
+  /* Spielkarte */
+  .card-base {
+    @apply w-[120px] h-[180px] rounded-card shadow-card;
+    @apply transition-all duration-senior;
+    @apply cursor-pointer select-none;
+  }
+
+  .card-front {
+    @apply card-base bg-card-front border-2 border-gray-300;
+    @apply flex flex-col items-center justify-between p-2;
+  }
+
+  .card-back {
+    @apply card-base bg-card-back;
+    @apply flex items-center justify-center;
+  }
+
+  .card-selected {
+    @apply ring-4 ring-senior-accent -translate-y-4;
+  }
+
+  .card-hover {
+    @apply hover:shadow-card-hover hover:-translate-y-2;
+  }
+
+  /* Spieltisch */
+  .game-table {
+    @apply bg-table-felt rounded-3xl;
+    @apply border-8 border-table-border;
+    @apply shadow-2xl;
+  }
+
+  /* Info-Boxen */
+  .info-box {
+    @apply p-4 rounded-lg text-senior-base;
+  }
+
+  .info-success {
+    @apply info-box bg-green-100 text-green-800 border-2 border-green-300;
+  }
+
+  .info-warning {
+    @apply info-box bg-orange-100 text-orange-800 border-2 border-orange-300;
+  }
+
+  .info-error {
+    @apply info-box bg-red-100 text-red-800 border-2 border-red-300;
+  }
+
+  /* Voice Chat Button */
+  .voice-btn {
+    @apply w-16 h-16 rounded-full shadow-lg;
+    @apply flex items-center justify-center;
+    @apply transition-all duration-senior;
+  }
+
+  .voice-btn-active {
+    @apply voice-btn bg-senior-success text-white;
+    @apply animate-pulse;
+  }
+
+  .voice-btn-inactive {
+    @apply voice-btn bg-gray-200 text-gray-600;
+    @apply hover:bg-gray-300;
+  }
+
+  .voice-btn-muted {
+    @apply voice-btn bg-senior-error text-white;
+  }
+}
+
+/* Karten-Farben */
+.card-red {
+  @apply text-card-red;
+}
+
+.card-black {
+  @apply text-card-black;
+}
+
+/* Animation für Kartenverteilung */
+@keyframes deal-card {
+  from {
+    opacity: 0;
+    transform: translateY(-100px) rotate(-10deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+}
+
+.animate-deal {
+  animation: deal-card 0.4s ease-out forwards;
+}
+
+/* Animation für Gewinn */
+@keyframes celebrate {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.animate-celebrate {
+  animation: celebrate 0.5s ease-in-out infinite;
+}

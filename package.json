@@ -1,0 +1,27 @@
+{
+  "name": "senior-rommee",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Browser-basiertes Rommee-Spiel für Senioren mit KI-Gegnern, Multiplayer und Voice Chat",
+  "keywords": ["rommee", "kartenspiel", "senioren", "cloudflare", "multiplayer", "voice-chat"],
+  "author": "Reisig-Erik",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "packageManager": "pnpm@9.15.4",
+  "scripts": {
+    "dev": "pnpm --parallel -r dev",
+    "dev:web": "pnpm --filter @senior-rommee/web dev",
+    "dev:worker": "pnpm --filter @senior-rommee/worker dev",
+    "build": "pnpm -r build",
+    "build:web": "pnpm --filter @senior-rommee/web build",
+    "build:worker": "pnpm --filter @senior-rommee/worker build",
+    "deploy": "pnpm -r deploy",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "clean": "pnpm -r clean && rm -rf node_modules"
+  }
+}

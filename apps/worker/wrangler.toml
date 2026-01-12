@@ -1,0 +1,36 @@
+name = "senior-rommee"
+main = "src/index.ts"
+compatibility_date = "2025-01-10"
+compatibility_flags = ["nodejs_compat"]
+
+# Durable Objects
+[durable_objects]
+bindings = [
+  { name = "GAME_ROOM", class_name = "GameRoom" },
+  { name = "MATCH_QUEUE", class_name = "MatchQueue" },
+  { name = "VOICE_ROOM", class_name = "VoiceRoom" }
+]
+
+# Migrations für Durable Objects
+[[migrations]]
+tag = "v1"
+new_classes = ["GameRoom", "MatchQueue", "VoiceRoom"]
+
+# D1 Database
+[[d1_databases]]
+binding = "DB"
+database_name = "senior-rommee-db"
+database_id = "" # Wird nach Erstellung ausgefüllt
+
+# R2 Storage
+[[r2_buckets]]
+binding = "ASSETS"
+bucket_name = "senior-rommee-assets"
+
+# Environment Variables
+[vars]
+ENVIRONMENT = "development"
+
+# Production Environment
+[env.production]
+vars = { ENVIRONMENT = "production" }
