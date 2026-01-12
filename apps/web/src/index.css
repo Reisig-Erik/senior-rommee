@@ -1,176 +1,712 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   SENIOR ROMMEE CLUB - "Gemütliche Kartenstube" Design System
+   Ein warmer, einladender Ort für Kartenspiele mit Freunden
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Typography - Elegant & Readable */
+@import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Sans+3:wght@400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Seniorenfreundliche Basis-Styles */
+/* ═══════════════════════════════════════════════════════════════════════════
+   CSS Custom Properties - Design Tokens
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  /* Warm Wood Tones */
+  --wood-dark: #3d2314;
+  --wood-medium: #5d3a1a;
+  --wood-light: #8b5a2b;
+  --wood-highlight: #a67c52;
+
+  /* Green Felt Table */
+  --felt-dark: #0d3d1a;
+  --felt-medium: #1a5c2e;
+  --felt-light: #2d7a46;
+  --felt-highlight: #3d9456;
+
+  /* Warm Cream & Ivory */
+  --cream-light: #fdfbf7;
+  --cream-medium: #f8f4eb;
+  --cream-dark: #ebe3d5;
+  --cream-shadow: #d4c9b8;
+
+  /* Golden Lamplight */
+  --gold-light: #f5deb3;
+  --gold-medium: #d4a54a;
+  --gold-dark: #b8860b;
+  --gold-glow: rgba(212, 165, 74, 0.3);
+
+  /* Card Colors */
+  --card-red: #b22234;
+  --card-black: #1a1a1a;
+  --card-back: #1e3a5f;
+
+  /* Status Colors */
+  --success: #2d6a4f;
+  --warning: #bc6c25;
+  --error: #9b2226;
+
+  /* Shadows */
+  --shadow-soft: 0 4px 20px rgba(61, 35, 20, 0.15);
+  --shadow-medium: 0 8px 30px rgba(61, 35, 20, 0.2);
+  --shadow-strong: 0 12px 40px rgba(61, 35, 20, 0.3);
+  --shadow-inset: inset 0 2px 10px rgba(0, 0, 0, 0.1);
+  --shadow-glow: 0 0 40px var(--gold-glow);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Base Styles
+   ═══════════════════════════════════════════════════════════════════════════ */
 @layer base {
   html {
-    font-size: 18px; /* Größere Basis-Schrift */
+    font-size: 18px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   body {
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Source Sans 3', system-ui, sans-serif;
     min-height: 100vh;
+    background: var(--cream-medium);
+    color: var(--wood-dark);
   }
 
-  /* Fokus-Styles für Tastaturnavigation */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Crimson Pro', Georgia, serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  /* Focus States - Gold Ring */
   *:focus-visible {
-    outline: 3px solid #0066cc;
+    outline: 3px solid var(--gold-medium);
     outline-offset: 2px;
   }
 
-  /* Große Scrollbar für einfachere Bedienung */
+  /* Custom Scrollbar - Wood Style */
   ::-webkit-scrollbar {
-    width: 16px;
+    width: 14px;
   }
 
   ::-webkit-scrollbar-track {
-    background: #e5e5e5;
+    background: var(--cream-dark);
+    border-radius: 7px;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #888;
-    border-radius: 8px;
+    background: linear-gradient(180deg, var(--wood-light), var(--wood-medium));
+    border-radius: 7px;
+    border: 2px solid var(--cream-dark);
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #666;
+    background: linear-gradient(180deg, var(--wood-highlight), var(--wood-light));
   }
 }
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   Background Patterns & Textures
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Wood Grain Pattern */
+.bg-wood {
+  background:
+    linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.03) 50%, transparent 100%),
+    linear-gradient(var(--wood-medium), var(--wood-dark));
+  background-size: 200px 100%, 100% 100%;
+}
+
+.bg-wood-light {
+  background:
+    linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.05) 50%, transparent 100%),
+    linear-gradient(135deg, var(--wood-light), var(--wood-medium));
+  background-size: 150px 100%, 100% 100%;
+}
+
+/* Green Felt Pattern */
+.bg-felt {
+  background:
+    radial-gradient(ellipse at center, var(--felt-medium) 0%, var(--felt-dark) 100%);
+  position: relative;
+}
+
+.bg-felt::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  opacity: 0.04;
+  pointer-events: none;
+}
+
+/* Warm Ambient Light Effect */
+.ambient-light {
+  position: relative;
+}
+
+.ambient-light::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150%;
+  height: 100%;
+  background: radial-gradient(ellipse at top center, var(--gold-glow), transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Vignette Effect */
+.vignette::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(20, 10, 5, 0.4) 100%);
+  pointer-events: none;
+  z-index: 100;
+}
+
+/* Cream Paper Texture */
+.bg-paper {
+  background:
+    linear-gradient(135deg, var(--cream-light) 0%, var(--cream-medium) 100%);
+  position: relative;
+}
+
+.bg-paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04' numOctaves='5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)'/%3E%3C/svg%3E");
+  opacity: 0.03;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Component Styles
+   ═══════════════════════════════════════════════════════════════════════════ */
 @layer components {
-  /* Große Buttons für Senioren */
-  .btn-senior {
-    @apply px-6 py-4 text-senior-lg font-semibold rounded-button shadow-button;
-    @apply transition-all duration-senior;
-    @apply min-h-touch min-w-[120px];
-    @apply focus-visible:ring-4 focus-visible:ring-senior-accent/50;
+
+  /* ─────────────────────────────────────────────────────────────────────────
+     Buttons - Warm Wood Style
+     ───────────────────────────────────────────────────────────────────────── */
+  .btn {
+    @apply relative overflow-hidden;
+    @apply px-6 py-4 text-lg font-semibold;
+    @apply rounded-xl;
+    @apply transition-all duration-300 ease-out;
+    @apply min-h-[56px];
+    font-family: 'Source Sans 3', sans-serif;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .btn:active {
+    transform: translateY(2px);
   }
 
   .btn-primary {
-    @apply btn-senior bg-senior-accent text-white;
-    @apply hover:bg-blue-700 active:bg-blue-800;
+    @apply btn text-white;
+    background: linear-gradient(180deg, var(--felt-light) 0%, var(--felt-medium) 100%);
+    border: 2px solid var(--felt-dark);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  }
+
+  .btn-primary:hover {
+    background: linear-gradient(180deg, var(--felt-highlight) 0%, var(--felt-light) 100%);
+    box-shadow: var(--shadow-medium), 0 0 20px rgba(45, 122, 70, 0.3);
   }
 
   .btn-secondary {
-    @apply btn-senior bg-white text-senior-text border-2 border-gray-300;
-    @apply hover:bg-gray-100 active:bg-gray-200;
+    @apply btn;
+    background: linear-gradient(180deg, var(--cream-light) 0%, var(--cream-medium) 100%);
+    border: 2px solid var(--cream-shadow);
+    color: var(--wood-dark);
   }
 
-  .btn-success {
-    @apply btn-senior bg-senior-success text-white;
-    @apply hover:bg-green-700 active:bg-green-800;
+  .btn-secondary:hover {
+    background: linear-gradient(180deg, #fff 0%, var(--cream-light) 100%);
+    border-color: var(--gold-medium);
+    box-shadow: var(--shadow-medium);
+  }
+
+  .btn-gold {
+    @apply btn text-white;
+    background: linear-gradient(180deg, var(--gold-medium) 0%, var(--gold-dark) 100%);
+    border: 2px solid var(--gold-dark);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  }
+
+  .btn-gold:hover {
+    background: linear-gradient(180deg, var(--gold-light) 0%, var(--gold-medium) 100%);
+    box-shadow: var(--shadow-glow);
   }
 
   .btn-danger {
-    @apply btn-senior bg-senior-error text-white;
-    @apply hover:bg-red-700 active:bg-red-800;
+    @apply btn text-white;
+    background: linear-gradient(180deg, #c53030 0%, var(--error) 100%);
+    border: 2px solid #7f1d1d;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
   }
 
-  /* Spielkarte */
-  .card-base {
-    @apply w-[120px] h-[180px] rounded-card shadow-card;
-    @apply transition-all duration-senior;
-    @apply cursor-pointer select-none;
+  .btn-danger:hover {
+    background: linear-gradient(180deg, #dc2626 0%, #c53030 100%);
   }
 
-  .card-front {
-    @apply card-base bg-card-front border-2 border-gray-300;
-    @apply flex flex-col items-center justify-between p-2;
+  /* ─────────────────────────────────────────────────────────────────────────
+     Cards - Elegant Paper Style
+     ───────────────────────────────────────────────────────────────────────── */
+  .card-container {
+    @apply bg-paper rounded-2xl;
+    border: 1px solid var(--cream-shadow);
+    box-shadow: var(--shadow-medium);
   }
 
-  .card-back {
-    @apply card-base bg-card-back;
-    @apply flex items-center justify-center;
+  /* Playing Card */
+  .playing-card {
+    @apply relative flex flex-col items-center justify-between;
+    @apply rounded-xl cursor-pointer select-none;
+    @apply transition-all duration-200;
+    width: 90px;
+    height: 130px;
+    background: linear-gradient(145deg, #ffffff 0%, var(--cream-light) 100%);
+    border: 2px solid var(--cream-shadow);
+    box-shadow: var(--shadow-soft);
+    padding: 6px;
   }
 
-  .card-selected {
-    @apply ring-4 ring-senior-accent -translate-y-4;
+  @screen sm {
+    .playing-card {
+      width: 100px;
+      height: 145px;
+      padding: 8px;
+    }
   }
 
-  .card-hover {
-    @apply hover:shadow-card-hover hover:-translate-y-2;
+  @screen md {
+    .playing-card {
+      width: 110px;
+      height: 160px;
+    }
   }
 
-  /* Spieltisch */
+  @screen lg {
+    .playing-card {
+      width: 120px;
+      height: 175px;
+      padding: 10px;
+    }
+  }
+
+  .playing-card:hover:not(.playing-card-disabled) {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-strong);
+  }
+
+  .playing-card-selected {
+    transform: translateY(-16px) !important;
+    box-shadow: var(--shadow-strong), 0 0 0 3px var(--gold-medium) !important;
+  }
+
+  .playing-card-disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+
+  .playing-card-back {
+    @apply rounded-xl;
+    width: 90px;
+    height: 130px;
+    background:
+      repeating-linear-gradient(
+        45deg,
+        var(--card-back) 0px,
+        var(--card-back) 2px,
+        #1a4a6f 2px,
+        #1a4a6f 4px
+      );
+    border: 3px solid var(--cream-light);
+    box-shadow: var(--shadow-soft);
+  }
+
+  @screen sm {
+    .playing-card-back {
+      width: 100px;
+      height: 145px;
+    }
+  }
+
+  @screen md {
+    .playing-card-back {
+      width: 110px;
+      height: 160px;
+    }
+  }
+
+  @screen lg {
+    .playing-card-back {
+      width: 120px;
+      height: 175px;
+    }
+  }
+
+  /* Card Colors */
+  .card-suit-red {
+    color: var(--card-red);
+  }
+
+  .card-suit-black {
+    color: var(--card-black);
+  }
+
+  /* ─────────────────────────────────────────────────────────────────────────
+     Game Table - Felt Surface
+     ───────────────────────────────────────────────────────────────────────── */
   .game-table {
-    @apply bg-table-felt rounded-3xl;
-    @apply border-8 border-table-border;
-    @apply shadow-2xl;
+    @apply bg-felt relative rounded-3xl;
+    border: 12px solid var(--wood-medium);
+    box-shadow:
+      inset 0 0 60px rgba(0, 0, 0, 0.3),
+      var(--shadow-strong),
+      0 0 0 4px var(--wood-dark);
   }
 
-  /* Info-Boxen */
-  .info-box {
-    @apply p-4 rounded-lg text-senior-base;
+  @screen sm {
+    .game-table {
+      border-width: 16px;
+    }
   }
 
-  .info-success {
-    @apply info-box bg-green-100 text-green-800 border-2 border-green-300;
+  /* Inner felt lighting */
+  .game-table::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 1rem;
+    background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.1) 0%, transparent 50%);
+    pointer-events: none;
   }
 
-  .info-warning {
-    @apply info-box bg-orange-100 text-orange-800 border-2 border-orange-300;
+  /* ─────────────────────────────────────────────────────────────────────────
+     Input Fields - Elegant Style
+     ───────────────────────────────────────────────────────────────────────── */
+  .input-field {
+    @apply w-full px-5 py-4 text-lg rounded-xl;
+    @apply transition-all duration-300;
+    background: var(--cream-light);
+    border: 2px solid var(--cream-shadow);
+    color: var(--wood-dark);
+    font-family: 'Source Sans 3', sans-serif;
   }
 
-  .info-error {
-    @apply info-box bg-red-100 text-red-800 border-2 border-red-300;
+  .input-field::placeholder {
+    color: var(--wood-light);
+    opacity: 0.7;
   }
 
-  /* Voice Chat Button */
+  .input-field:focus {
+    background: #fff;
+    border-color: var(--gold-medium);
+    box-shadow: var(--shadow-soft), 0 0 0 3px var(--gold-glow);
+  }
+
+  /* ─────────────────────────────────────────────────────────────────────────
+     Voice Chat Buttons
+     ───────────────────────────────────────────────────────────────────────── */
   .voice-btn {
-    @apply w-16 h-16 rounded-full shadow-lg;
-    @apply flex items-center justify-center;
-    @apply transition-all duration-senior;
+    @apply flex items-center justify-center rounded-full;
+    @apply transition-all duration-300;
+    width: 52px;
+    height: 52px;
+    box-shadow: var(--shadow-soft);
+  }
+
+  @screen sm {
+    .voice-btn {
+      width: 56px;
+      height: 56px;
+    }
+  }
+
+  @screen md {
+    .voice-btn {
+      width: 64px;
+      height: 64px;
+    }
   }
 
   .voice-btn-active {
-    @apply voice-btn bg-senior-success text-white;
-    @apply animate-pulse;
+    @apply voice-btn text-white;
+    background: linear-gradient(180deg, var(--felt-light), var(--felt-medium));
+    border: 2px solid var(--felt-dark);
+    animation: pulse-glow 2s ease-in-out infinite;
   }
 
   .voice-btn-inactive {
-    @apply voice-btn bg-gray-200 text-gray-600;
-    @apply hover:bg-gray-300;
+    @apply voice-btn;
+    background: var(--cream-medium);
+    border: 2px solid var(--cream-shadow);
+    color: var(--wood-light);
+  }
+
+  .voice-btn-inactive:hover {
+    background: var(--cream-light);
+    border-color: var(--gold-medium);
   }
 
   .voice-btn-muted {
-    @apply voice-btn bg-senior-error text-white;
+    @apply voice-btn text-white;
+    background: linear-gradient(180deg, #c53030, var(--error));
+    border: 2px solid #7f1d1d;
+  }
+
+  /* ─────────────────────────────────────────────────────────────────────────
+     Player Info Cards
+     ───────────────────────────────────────────────────────────────────────── */
+  .player-card {
+    @apply rounded-xl text-center;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    padding: 12px;
+    min-width: 100px;
+  }
+
+  @screen sm {
+    .player-card {
+      padding: 16px;
+      min-width: 120px;
+    }
+  }
+
+  @screen md {
+    .player-card {
+      min-width: 140px;
+    }
+  }
+
+  .player-card-active {
+    border-color: var(--gold-medium);
+    box-shadow: 0 0 20px var(--gold-glow);
+  }
+
+  /* ─────────────────────────────────────────────────────────────────────────
+     Info Boxes
+     ───────────────────────────────────────────────────────────────────────── */
+  .info-box {
+    @apply p-4 rounded-xl text-lg;
+    border: 2px solid;
+  }
+
+  .info-success {
+    @apply info-box;
+    background: linear-gradient(135deg, #d4edda, #c3e6cb);
+    border-color: var(--success);
+    color: #155724;
+  }
+
+  .info-warning {
+    @apply info-box;
+    background: linear-gradient(135deg, #fff3cd, #ffeeba);
+    border-color: var(--warning);
+    color: #856404;
+  }
+
+  .info-error {
+    @apply info-box;
+    background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+    border-color: var(--error);
+    color: #721c24;
+  }
+
+  /* ─────────────────────────────────────────────────────────────────────────
+     Decorative Elements
+     ───────────────────────────────────────────────────────────────────────── */
+
+  /* Card Suit Decorations */
+  .deco-suits {
+    opacity: 0.1;
+    font-size: 3rem;
+    color: var(--wood-dark);
+  }
+
+  /* Golden Border Frame */
+  .golden-frame {
+    position: relative;
+    border: 3px solid var(--gold-medium);
+    border-radius: 1.5rem;
+  }
+
+  .golden-frame::before,
+  .golden-frame::after {
+    content: '♦';
+    position: absolute;
+    color: var(--gold-medium);
+    font-size: 1.5rem;
+  }
+
+  .golden-frame::before {
+    top: -0.75rem;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .golden-frame::after {
+    bottom: -0.75rem;
+    left: 50%;
+    transform: translateX(-50%) rotate(180deg);
   }
 }
 
-/* Karten-Farben */
-.card-red {
-  @apply text-card-red;
+/* ═══════════════════════════════════════════════════════════════════════════
+   Animations
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 5px var(--felt-light), 0 0 10px var(--felt-medium);
+  }
+  50% {
+    box-shadow: 0 0 15px var(--felt-light), 0 0 25px var(--felt-medium);
+  }
 }
 
-.card-black {
-  @apply text-card-black;
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
-/* Animation für Kartenverteilung */
 @keyframes deal-card {
   from {
     opacity: 0;
-    transform: translateY(-100px) rotate(-10deg);
+    transform: translateY(-80px) rotate(-15deg) scale(0.8);
   }
   to {
     opacity: 1;
-    transform: translateY(0) rotate(0);
+    transform: translateY(0) rotate(0) scale(1);
   }
 }
 
-.animate-deal {
-  animation: deal-card 0.4s ease-out forwards;
+@keyframes shimmer {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
 }
 
-/* Animation für Gewinn */
 @keyframes celebrate {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.1); }
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+  }
+  25% {
+    transform: scale(1.1) rotate(-3deg);
+  }
+  75% {
+    transform: scale(1.1) rotate(3deg);
+  }
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-deal {
+  animation: deal-card 0.5s ease-out forwards;
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255,255,255,0.4) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s ease-in-out infinite;
 }
 
 .animate-celebrate {
-  animation: celebrate 0.5s ease-in-out infinite;
+  animation: celebrate 0.6s ease-in-out infinite;
 }
+
+.animate-spin-slow {
+  animation: spin-slow 3s linear infinite;
+}
+
+/* Staggered Animation Delays */
+.stagger-1 { animation-delay: 0.1s; }
+.stagger-2 { animation-delay: 0.2s; }
+.stagger-3 { animation-delay: 0.3s; }
+.stagger-4 { animation-delay: 0.4s; }
+.stagger-5 { animation-delay: 0.5s; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Utility Classes
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Text Shadows for readability on dark backgrounds */
+.text-shadow {
+  text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+.text-shadow-strong {
+  text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+}
+
+/* Glass Effect */
+.glass {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.glass-dark {
+  background: rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Senior-friendly spacing */
+.touch-target {
+  min-height: 48px;
+  min-width: 48px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Typography Utilities
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.font-display {
+  font-family: 'Crimson Pro', Georgia, serif;
+}
+
+.font-body {
+  font-family: 'Source Sans 3', system-ui, sans-serif;
+}
+
+/* Senior-friendly sizes */
+.text-senior-sm { font-size: 1rem; line-height: 1.5; }
+.text-senior-base { font-size: 1.125rem; line-height: 1.6; }
+.text-senior-lg { font-size: 1.25rem; line-height: 1.6; }
+.text-senior-xl { font-size: 1.5rem; line-height: 1.5; }
+.text-senior-2xl { font-size: 1.875rem; line-height: 1.4; }
+.text-senior-3xl { font-size: 2.25rem; line-height: 1.3; }
+.text-senior-4xl { font-size: 3rem; line-height: 1.2; }

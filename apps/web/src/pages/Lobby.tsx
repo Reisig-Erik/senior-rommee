@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { getWsUrl } from '@/lib/config';
 
 interface MatchStatus {
@@ -8,6 +9,106 @@ interface MatchStatus {
   desiredPlayers: number;
   gameId?: string;
   message?: string;
+}
+
+// Animated Card Stack Component
+function CardStack() {
+  return (
+    <div className="relative w-24 h-32 sm:w-32 sm:h-40">
+      {[0, 1, 2].map((i) => (
+        <motion.div
+          key={i}
+          className="absolute inset-0 rounded-xl"
+          style={{
+            background: `repeating-linear-gradient(45deg, #1e3a5f 0px, #1e3a5f 2px, #1a4a6f 2px, #1a4a6f 4px)`,
+            border: '3px solid #f5efe3',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
+            transformOrigin: 'center bottom',
+          }}
+          animate={{
+            rotate: [i * 5 - 5, i * 5, i * 5 - 5],
+            y: [0, -5, 0],
+          }}
+          transition={{
+            duration: 2,
+            repeat: Infinity,
+            delay: i * 0.2,
+            ease: 'easeInOut',
+          }}
+        />
+      ))}
+      {/* Top card with shimmer */}
+      <motion.div
+        className="absolute inset-0 rounded-xl overflow-hidden"
+        style={{
+          background: 'linear-gradient(135deg, #1e3a5f 0%, #2d5a8f 100%)',
+          border: '3px solid #f5efe3',
+        }}
+        animate={{ y: [0, -8, 0] }}
+        transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+      >
+        <div className="absolute inset-0 animate-shimmer" />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className="text-3xl sm:text-4xl text-white/30">♠</span>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+// Player Slot Component
+function PlayerSlot({
+  filled,
+  name,
+  isYou,
+  index,
+}: {
+  filled: boolean;
+  name?: string;
+  isYou?: boolean;
+  index: number;
+}) {
+  return (
+    <motion.div
+      className="flex flex-col items-center gap-2"
+      initial={{ opacity: 0, scale: 0.8 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ delay: index * 0.15, duration: 0.4 }}
+    >
+      <motion.div
+        className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center text-xl sm:text-2xl font-bold transition-all duration-500 ${
+          filled
+            ? 'text-white'
+            : 'text-[#8b5a2b]'
+        }`}
+        style={{
+          background: filled
+            ? 'linear-gradient(135deg, #2d7a46 0%, #1a5c2e 100%)'
+            : 'linear-gradient(135deg, #ebe3d5 0%, #d4c9b8 100%)',
+          border: filled ? '3px solid #0d3d1a' : '3px dashed #8b5a2b',
+          boxShadow: filled
+            ? '0 4px 16px rgba(26, 92, 46, 0.4), inset 0 2px 4px rgba(255,255,255,0.1)'
+            : 'inset 0 2px 8px rgba(0,0,0,0.05)',
+        }}
+        animate={!filled ? { scale: [1, 1.05, 1] } : {}}
+        transition={{ duration: 2, repeat: Infinity }}
+      >
+        {filled ? (
+          name?.[0]?.toUpperCase() || '?'
+        ) : (
+          <motion.span
+            animate={{ opacity: [0.4, 0.8, 0.4] }}
+            transition={{ duration: 1.5, repeat: Infinity }}
+          >
+            ?
+          </motion.span>
+        )}
+      </motion.div>
+      <span className={`text-sm sm:text-base font-medium ${filled ? 'text-[#1a5c2e]' : 'text-[#8b5a2b]'}`}>
+        {filled ? (isYou ? 'Du' : name || 'Spieler') : 'Wartend...'}
+      </span>
+    </motion.div>
+  );
 }
 
 export function Lobby() {
@@ -22,20 +123,16 @@ export function Lobby() {
   const playerName = localStorage.getItem('playerName') || 'Gast';
 
   useEffect(() => {
-    // Timer für Wartezeit
     const timer = setInterval(() => {
       setTimeWaiting((t) => t + 1);
     }, 1000);
-
     return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
-    // WebSocket-Verbindung zum Matchmaking
     const ws = new WebSocket(getWsUrl('/ws/match'));
 
     ws.onopen = () => {
-      // Matchmaking-Anfrage senden
       ws.send(
         JSON.stringify({
           type: 'JOIN_QUEUE',
@@ -49,10 +146,7 @@ export function Lobby() {
       const data = JSON.parse(event.data);
 
       if (data.type === 'QUEUE_UPDATE') {
-        setStatus((s) => ({
-          ...s,
-          playersFound: data.playersFound,
-        }));
+        setStatus((s) => ({ ...s, playersFound: data.playersFound }));
       }
 
       if (data.type === 'MATCH_FOUND') {
@@ -62,19 +156,11 @@ export function Lobby() {
           desiredPlayers: status.desiredPlayers,
           gameId: data.gameId,
         });
-
-        // Kurze Verzögerung, dann zum Spiel navigieren
-        setTimeout(() => {
-          navigate(`/game/${data.gameId}`);
-        }, 1500);
+        setTimeout(() => navigate(`/game/${data.gameId}`), 1500);
       }
 
       if (data.type === 'ERROR') {
-        setStatus((s) => ({
-          ...s,
-          status: 'error',
-          message: data.message,
-        }));
+        setStatus((s) => ({ ...s, status: 'error', message: data.message }));
       }
     };
 
@@ -86,9 +172,7 @@ export function Lobby() {
       }));
     };
 
-    return () => {
-      ws.close();
-    };
+    return () => ws.close();
   }, [navigate, playerName, status.desiredPlayers]);
 
   const formatTime = (seconds: number) => {
@@ -97,137 +181,186 @@ export function Lobby() {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const handleCancel = () => {
-    navigate('/');
-  };
-
-  // Starte mit KI wenn zu lange gewartet wird
-  const handleStartWithAI = () => {
-    // TODO: Implementiere Start mit KI
-    navigate('/');
-  };
-
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-6">
-      <div className="w-full max-w-lg bg-white rounded-2xl shadow-xl p-8 text-center">
-        {/* Status */}
-        {status.status === 'searching' && (
-          <>
-            <div className="mb-6">
-              {/* Lade-Animation */}
-              <div className="w-20 h-20 mx-auto mb-4 border-4 border-senior-accent border-t-transparent rounded-full animate-spin" />
-              <h2 className="text-senior-xl font-bold mb-2">
+    <div className="min-h-screen relative overflow-hidden">
+      {/* Background */}
+      <div className="absolute inset-0 bg-gradient-to-b from-[#f8f4eb] via-[#f5efe3] to-[#ebe3d5]" />
+      <div className="absolute top-0 left-0 right-0 h-3 bg-wood" />
+      <div className="absolute bottom-0 left-0 right-0 h-3 bg-wood" />
+
+      {/* Ambient Light */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-gradient-radial from-[rgba(212,165,74,0.12)] to-transparent rounded-full blur-3xl" />
+
+      {/* Content */}
+      <div className="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 py-8">
+        <AnimatePresence mode="wait">
+          {status.status === 'searching' && (
+            <motion.div
+              key="searching"
+              className="w-full max-w-lg text-center"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+            >
+              {/* Card Animation */}
+              <div className="flex justify-center mb-8">
+                <CardStack />
+              </div>
+
+              {/* Title */}
+              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#3d2314] mb-2">
                 Suche Mitspieler...
-              </h2>
-              <p className="text-senior-base text-senior-textLight">
-                Wartezeit: {formatTime(timeWaiting)}
+              </h1>
+              <p className="text-lg text-[#5d3a1a] mb-8">
+                Wartezeit: <span className="font-mono font-semibold">{formatTime(timeWaiting)}</span>
               </p>
-            </div>
 
-            {/* Spieler-Status */}
-            <div className="bg-gray-100 rounded-xl p-6 mb-6">
-              <div className="flex justify-center gap-4 mb-4">
-                {Array.from({ length: status.desiredPlayers }).map((_, i) => (
-                  <div
-                    key={i}
-                    className={`w-16 h-16 rounded-full flex items-center justify-center text-senior-lg font-bold
-                               ${
-                                 i < status.playersFound
-                                   ? 'bg-senior-success text-white'
-                                   : 'bg-gray-300 text-gray-500'
-                               }`}
+              {/* Player Slots */}
+              <div
+                className="rounded-2xl p-6 sm:p-8 mb-6"
+                style={{
+                  background: 'linear-gradient(145deg, #fdfbf7 0%, #f5efe3 100%)',
+                  border: '2px solid #d4c9b8',
+                  boxShadow: '0 8px 32px rgba(61, 35, 20, 0.12)',
+                }}
+              >
+                <div className="flex justify-center gap-4 sm:gap-6 mb-6">
+                  {Array.from({ length: status.desiredPlayers }).map((_, i) => (
+                    <PlayerSlot
+                      key={i}
+                      filled={i < status.playersFound}
+                      name={i === 0 ? playerName : undefined}
+                      isYou={i === 0}
+                      index={i}
+                    />
+                  ))}
+                </div>
+
+                <div className="flex items-center justify-center gap-2 text-[#5d3a1a]">
+                  <motion.div
+                    className="w-2 h-2 rounded-full bg-[#d4a54a]"
+                    animate={{ scale: [1, 1.3, 1] }}
+                    transition={{ duration: 1, repeat: Infinity }}
+                  />
+                  <span className="text-lg font-medium">
+                    {status.playersFound} von {status.desiredPlayers} Spielern am Tisch
+                  </span>
+                </div>
+              </div>
+
+              {/* AI Start Option */}
+              <AnimatePresence>
+                {timeWaiting >= 30 && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="mb-6"
                   >
-                    {i < status.playersFound ? (i === 0 ? playerName[0] : '?') : '?'}
-                  </div>
-                ))}
-              </div>
-              <p className="text-senior-base">
-                {status.playersFound} von {status.desiredPlayers} Spielern gefunden
-              </p>
-            </div>
+                    <div
+                      className="rounded-xl p-4 mb-4"
+                      style={{
+                        background: 'linear-gradient(135deg, #fff3cd, #ffeeba)',
+                        border: '2px solid #bc6c25',
+                      }}
+                    >
+                      <p className="text-[#856404] font-medium">
+                        ⏰ Lange Wartezeit? Du kannst auch mit unseren freundlichen KI-Spielern starten!
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => navigate('/')}
+                      className="btn-gold w-full"
+                    >
+                      🤖 Mit KI-Spielern starten
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-            {/* Hinweis */}
-            {timeWaiting >= 30 && (
-              <div className="info-warning mb-6">
-                <p className="font-semibold mb-2">Lange Wartezeit</p>
-                <p>
-                  Du kannst auch mit KI-Spielern starten, wenn du nicht länger warten möchtest.
-                </p>
-              </div>
-            )}
-
-            {/* Buttons */}
-            <div className="flex flex-col gap-3">
-              {timeWaiting >= 30 && (
-                <button onClick={handleStartWithAI} className="btn-primary">
-                  Mit KI-Spielern starten
-                </button>
-              )}
-              <button onClick={handleCancel} className="btn-secondary">
+              {/* Cancel Button */}
+              <button onClick={() => navigate('/')} className="btn-secondary w-full">
                 Abbrechen
               </button>
-            </div>
-          </>
-        )}
+            </motion.div>
+          )}
 
-        {status.status === 'found' && (
-          <>
-            <div className="mb-6">
-              <div className="w-20 h-20 mx-auto mb-4 bg-senior-success rounded-full flex items-center justify-center">
-                <svg
-                  className="w-10 h-10 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={3}
-                    d="M5 13l4 4L19 7"
-                  />
+          {status.status === 'found' && (
+            <motion.div
+              key="found"
+              className="text-center"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+            >
+              <motion.div
+                className="w-24 h-24 sm:w-28 sm:h-28 mx-auto mb-6 rounded-full flex items-center justify-center"
+                style={{
+                  background: 'linear-gradient(135deg, #2d7a46 0%, #1a5c2e 100%)',
+                  border: '4px solid #0d3d1a',
+                  boxShadow: '0 0 40px rgba(45, 122, 70, 0.4)',
+                }}
+                animate={{ scale: [1, 1.1, 1] }}
+                transition={{ duration: 0.6, repeat: Infinity }}
+              >
+                <svg className="w-12 h-12 sm:w-14 sm:h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                 </svg>
-              </div>
-              <h2 className="text-senior-xl font-bold text-senior-success mb-2">
-                Spiel gefunden!
-              </h2>
-              <p className="text-senior-base text-senior-textLight">
-                Starte Spiel...
+              </motion.div>
+
+              <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#1a5c2e] mb-3">
+                Spieler gefunden!
+              </h1>
+              <p className="text-xl text-[#5d3a1a]">
+                Der Tisch wird vorbereitet...
               </p>
-            </div>
-          </>
-        )}
 
-        {status.status === 'error' && (
-          <>
-            <div className="mb-6">
-              <div className="w-20 h-20 mx-auto mb-4 bg-senior-error rounded-full flex items-center justify-center">
-                <svg
-                  className="w-10 h-10 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={3}
-                    d="M6 18L18 6M6 6l12 12"
+              {/* Loading dots */}
+              <div className="flex justify-center gap-2 mt-6">
+                {[0, 1, 2].map((i) => (
+                  <motion.div
+                    key={i}
+                    className="w-3 h-3 rounded-full bg-[#d4a54a]"
+                    animate={{ y: [0, -10, 0] }}
+                    transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.15 }}
                   />
+                ))}
+              </div>
+            </motion.div>
+          )}
+
+          {status.status === 'error' && (
+            <motion.div
+              key="error"
+              className="text-center max-w-md"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+            >
+              <div
+                className="w-24 h-24 mx-auto mb-6 rounded-full flex items-center justify-center"
+                style={{
+                  background: 'linear-gradient(135deg, #c53030 0%, #9b2226 100%)',
+                  border: '4px solid #7f1d1d',
+                  boxShadow: '0 4px 20px rgba(155, 34, 38, 0.3)',
+                }}
+              >
+                <svg className="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </div>
-              <h2 className="text-senior-xl font-bold text-senior-error mb-2">
-                Fehler
-              </h2>
-              <p className="text-senior-base text-senior-textLight">
+
+              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#9b2226] mb-3">
+                Verbindungsfehler
+              </h1>
+              <p className="text-lg text-[#5d3a1a] mb-6">
                 {status.message || 'Ein Fehler ist aufgetreten'}
               </p>
-            </div>
-            <button onClick={handleCancel} className="btn-primary">
-              Zurück
-            </button>
-          </>
-        )}
+
+              <button onClick={() => navigate('/')} className="btn-primary w-full">
+                Zurück zur Startseite
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

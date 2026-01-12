@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { motion } from 'framer-motion';
 import type { Card as CardType, Meld } from '@senior-rommee/shared';
 import { Card } from './Card';
@@ -11,7 +12,7 @@ interface TableProps {
   onDrawFromDiscard: () => void;
 }
 
-export function Table({
+export const Table = memo(function Table({
   deck,
   discardPile,
   melds,
@@ -22,9 +23,9 @@ export function Table({
   const topDiscard = discardPile[discardPile.length - 1];
 
   return (
-    <div className="game-table w-full max-w-4xl p-8">
+    <div className="game-table w-full max-w-4xl p-3 sm:p-6 md:p-8">
       {/* Oberer Bereich: Stapel */}
-      <div className="flex justify-center items-center gap-8 mb-8">
+      <div className="flex justify-center items-center gap-4 sm:gap-6 md:gap-8 mb-4 sm:mb-6 md:mb-8">
         {/* Nachziehstapel */}
         <div className="flex flex-col items-center">
           <motion.button
@@ -84,28 +85,28 @@ export function Table({
       </div>
 
       {/* Unterer Bereich: Ausgelegte Melds */}
-      <div className="min-h-[200px]">
+      <div className="min-h-[120px] sm:min-h-[160px] md:min-h-[200px]">
         {melds.length > 0 ? (
-          <div className="flex flex-wrap justify-center gap-6">
+          <div className="flex flex-wrap justify-center gap-2 sm:gap-4 md:gap-6">
             {melds.map((meld) => (
               <MeldDisplay key={meld.id} meld={meld} />
             ))}
           </div>
         ) : (
-          <div className="flex items-center justify-center h-[200px] text-white/50">
+          <div className="flex items-center justify-center h-[120px] sm:h-[160px] md:h-[200px] text-white/50 text-sm sm:text-base">
             Noch keine Karten ausgelegt
           </div>
         )}
       </div>
     </div>
   );
-}
+});
 
 interface MeldDisplayProps {
   meld: Meld;
 }
 
-function MeldDisplay({ meld }: MeldDisplayProps) {
+const MeldDisplay = memo(function MeldDisplay({ meld }: MeldDisplayProps) {
   return (
     <motion.div
       className="bg-white/10 rounded-xl p-3"
@@ -137,4 +138,4 @@ function MeldDisplay({ meld }: MeldDisplayProps) {
       </div>
     </motion.div>
   );
-}
+});

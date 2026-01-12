@@ -1,3 +1,4 @@
+import { memo, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import type { Card as CardType } from '@senior-rommee/shared';
 import { Card } from './Card';
@@ -9,22 +10,27 @@ interface HandProps {
   disabled?: boolean;
 }
 
-export function Hand({ cards, selectedCards, onCardSelect, disabled }: HandProps) {
-  // Sortiere Karten nach Farbe und dann nach Rang
-  const sortedCards = [...cards].sort((a, b) => {
-    // Joker am Ende
-    if (a.suit === 'joker') return 1;
-    if (b.suit === 'joker') return -1;
+const SUIT_ORDER = ['hearts', 'diamonds', 'clubs', 'spades'] as const;
+const RANK_ORDER = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'] as const;
 
-    // Nach Farbe sortieren
-    const suitOrder = ['hearts', 'diamonds', 'clubs', 'spades'];
-    const suitDiff = suitOrder.indexOf(a.suit) - suitOrder.indexOf(b.suit);
-    if (suitDiff !== 0) return suitDiff;
+export const Hand = memo(function Hand({ cards, selectedCards, onCardSelect, disabled }: HandProps) {
+  // Memoize sorted cards to avoid re-sorting on every render
+  const sortedCards = useMemo(() => {
+    return [...cards].sort((a, b) => {
+      // Joker am Ende
+      if (a.suit === 'joker') return 1;
+      if (b.suit === 'joker') return -1;
 
-    // Nach Rang sortieren
-    const rankOrder = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-    return rankOrder.indexOf(a.rank) - rankOrder.indexOf(b.rank);
-  });
+      // Nach Farbe sortieren
+      const suitDiff = SUIT_ORDER.indexOf(a.suit as typeof SUIT_ORDER[number]) -
+                       SUIT_ORDER.indexOf(b.suit as typeof SUIT_ORDER[number]);
+      if (suitDiff !== 0) return suitDiff;
+
+      // Nach Rang sortieren
+      return RANK_ORDER.indexOf(a.rank as typeof RANK_ORDER[number]) -
+             RANK_ORDER.indexOf(b.rank as typeof RANK_ORDER[number]);
+    });
+  }, [cards]);
 
   return (
     <div className="w-full overflow-x-auto pb-4">
@@ -77,4 +83,4 @@ export function Hand({ cards, selectedCards, onCardSelect, disabled }: HandProps
       </div>
     </div>
   );
-}
+});

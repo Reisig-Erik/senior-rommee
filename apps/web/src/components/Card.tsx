@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { motion } from 'framer-motion';
 import type { Card as CardType, Suit } from '@senior-rommee/shared';
 import { getSuitColor, getCardDisplay } from '@senior-rommee/shared';
@@ -18,7 +19,7 @@ const suitSymbols: Record<Suit, string> = {
   spades: '♠',
 };
 
-export function Card({
+export const Card = memo(function Card({
   card,
   isSelected = false,
   onClick,
@@ -32,13 +33,16 @@ export function Card({
   if (faceDown) {
     return (
       <motion.div
-        className="card-back"
+        className="card-back overflow-hidden"
         initial={animate ? { scale: 0.8, opacity: 0 } : false}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.2 }}
       >
-        {/* Muster auf der Rückseite */}
-        <div className="w-16 h-24 bg-white/10 rounded-lg border-2 border-white/20" />
+        <img
+          src="/assets/cards/card-back-classic.png"
+          alt="Kartenrückseite"
+          className="w-full h-full object-cover"
+        />
       </motion.div>
     );
   }
@@ -124,4 +128,4 @@ export function Card({
       </div>
     </motion.button>
   );
-}
+});
