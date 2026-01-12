@@ -5,6 +5,7 @@ import { Hand } from '@/components/Hand';
 import { Table } from '@/components/Table';
 import { PlayerInfo } from '@/components/PlayerInfo';
 import { VoiceChat } from '@/components/VoiceChat';
+import { getWsUrl } from '@/lib/config';
 
 export function Game() {
   const { gameId } = useParams<{ gameId: string }>();
@@ -24,9 +25,7 @@ export function Game() {
     }
 
     // WebSocket-Verbindung zum Spiel
-    const websocket = new WebSocket(
-      `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}/ws/game/${gameId}`
-    );
+    const websocket = new WebSocket(getWsUrl(`/ws/game/${gameId}`));
 
     websocket.onopen = () => {
       // Spiel beitreten

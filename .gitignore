@@ -7,6 +7,15 @@ dist/
 .wrangler/
 .mf/
 
+# TypeScript build artifacts in src (from tsc)
+**/*.d.ts
+**/*.d.ts.map
+**/src/**/*.js
+**/src/**/*.js.map
+!**/vite.config.js
+!**/tailwind.config.js
+!**/postcss.config.js
+
 # Environment
 .env
 .env.local

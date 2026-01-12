@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion } from 'framer-motion';
+import { getWsUrl } from '@/lib/config';
 
 interface VoiceChatProps {
   gameId: string;
@@ -67,9 +68,7 @@ export function VoiceChat({ gameId, playerId }: VoiceChatProps) {
       localStreamRef.current = stream;
 
       // WebSocket für Signaling
-      const ws = new WebSocket(
-        `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}/ws/voice/${gameId}`
-      );
+      const ws = new WebSocket(getWsUrl(`/ws/voice/${gameId}`));
 
       ws.onopen = () => {
         ws.send(JSON.stringify({ type: 'JOIN', playerId }));

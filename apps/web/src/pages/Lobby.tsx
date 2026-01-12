@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { getWsUrl } from '@/lib/config';
 
 interface MatchStatus {
   status: 'searching' | 'found' | 'error';
@@ -31,9 +32,7 @@ export function Lobby() {
 
   useEffect(() => {
     // WebSocket-Verbindung zum Matchmaking
-    const ws = new WebSocket(
-      `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}/ws/match`
-    );
+    const ws = new WebSocket(getWsUrl('/ws/match'));
 
     ws.onopen = () => {
       // Matchmaking-Anfrage senden
